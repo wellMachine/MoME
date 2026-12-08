@@ -7,8 +7,8 @@
   <meta name="theme-color" content="#f5f7f2">
   <title>Beyond Shared Prototypes | MoME · AAAI-27</title>
   <link rel="icon" href="mome.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
-  <script src="site.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=2">
+  <script src="site.js?v=2" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -61,8 +61,10 @@
       <div class="shell split-section">
         <h2 id="abstract-title">Abstract</h2>
         <div class="abstract-prose">
-          <p>Conventional memory-based camouflaged object detection compresses different semantic states into a shared prototype bank. When foreground, background, and mixed regions look similar, their retrieved evidence can interfere.</p>
-          <p>Mixture-of-Memory-Experts (MoME) addresses this with three state-specific prototype banks, a retrieval policy that adapts to query ambiguity, and training-time updates that use the reliability of incoming evidence. At inference, the learned memory stays frozen and supports read-only retrieval. The DINOv3 variant uses 2.95 million trainable parameters and performs competitively across CAMO, COD10K, and NC4K.</p>
+          <p>Memory mechanisms introduce dataset-level references beyond intra-image evidence for camouflaged object detection (COD), but shared-prototype designs are at odds with camouflage-induced semantic ambiguity. They indiscriminately mix foreground, background, and mixed-region patterns of markedly different difficulty in a single memory space, retrieve evidence uniformly regardless of regional ambiguity, and leave memory updates unconstrained, which respectively lead to semantic interference, weak hard-region discrimination, and memory drift.</p>
+          <p>To address these issues, we propose MoME, a Mixture-of-Memory-Experts framework that reformulates memory modeling for COD as a semantic-state specialization problem.</p>
+          <p>MoME comprises three key components: (1) a Semantic-State Memory Bank (SSMB) that organizes foreground, background, and mixed-region patterns into specialized memory subspaces, thereby suppressing the semantic interference caused by shared storage; (2) an Adaptive Ambiguity-aware Retrieval (AAR) strategy that applies fast retrieval to confident regions and deep retrieval to ambiguous ones, thereby strengthening hard-region discrimination; and (3) an Uncertainty-aware Memory Evolution (UME) mechanism that refines memory during training via reliability-weighted updates and anchor projection, thereby preventing memory drift. After training, the evolved memory is frozen for read-only inference, ensuring stable and deterministic prediction.</p>
+          <p>Extensive experimental results on three mainstream COD benchmarks show that MoME achieves new state-of-the-art performance with a frozen backbone and only 2.95M trainable parameters.</p>
         </div>
       </div>
     </section>
@@ -101,39 +103,214 @@
       <div class="shell">
         <div class="section-heading">
           <h2 id="results-title">Benchmark results</h2>
-          <p>MoME-DINOv3 and DepthSAM on three camouflaged object detection test sets.</p>
+          <p>Comparison with state-of-the-art methods on CAMO, COD10K, and NC4K.</p>
         </div>
-        <div class="results-layout">
-          <div class="benchmark-panel">
-            <div class="dataset-switch" role="group" aria-label="Benchmark dataset">
-              <button type="button" data-dataset="camo" aria-pressed="true">CAMO</button>
-              <button type="button" data-dataset="cod10k" aria-pressed="false">COD10K</button>
-              <button type="button" data-dataset="nc4k" aria-pressed="false">NC4K</button>
-            </div>
-            <p class="benchmark-label" id="benchmark-caption"><strong>CAMO</strong><span>250 test images</span></p>
-            <div class="table-scroll" tabindex="0" aria-label="Benchmark table">
-              <table aria-describedby="benchmark-caption metric-note">
-                <thead>
-                  <tr><th scope="col">Method</th><th scope="col">S<sub>α</sub></th><th scope="col">E<sub>ξ</sub></th><th scope="col">F<sub>β</sub><sup>ω</sup></th><th scope="col">MAE</th></tr>
-                </thead>
-                <tbody id="benchmark-rows">
-                  <tr class="ours"><th scope="row">MoME-DINOv3 <span>512 × 512</span></th><td>0.917</td><td>0.965</td><td>0.913</td><td>0.024</td></tr>
-                  <tr><th scope="row">DepthSAM <span>384 × 384</span></th><td>0.911</td><td>0.953</td><td>0.896</td><td>0.031</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <p class="metric-note" id="metric-note">Higher is better for S, E, and F. Lower is better for MAE. Input sizes are shown for each method.</p>
-            <p id="benchmark-status" class="visually-hidden" role="status"></p>
+        <figure class="benchmark-panel">
+          <p class="table-scroll-hint">Scroll horizontally to see all metrics.</p>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Benchmark comparison table">
+            <table class="benchmark-table" aria-describedby="metric-note">
+              <caption class="visually-hidden">Comparison on three camouflaged object detection datasets</caption>
+              <colgroup><col class="method-col"><col><col><col></colgroup>
+              <colgroup span="4"></colgroup>
+              <colgroup span="4"></colgroup>
+              <colgroup span="4"></colgroup>
+              <thead>
+                <tr>
+                  <th class="method-cell" scope="col" rowspan="2">Methods</th>
+                  <th scope="col" rowspan="2">Pub.</th>
+                  <th scope="col" rowspan="2">Size</th>
+                  <th scope="col" rowspan="2">Trainable<br>params (M)</th>
+                  <th class="dataset-start" scope="colgroup" colspan="4">CAMO <span>(250)</span></th>
+                  <th class="dataset-start" scope="colgroup" colspan="4">COD10K <span>(2,026)</span></th>
+                  <th class="dataset-start" scope="colgroup" colspan="4">NC4K <span>(4,121)</span></th>
+                </tr>
+                <tr>
+                  <th class="dataset-start" scope="col">S<sub>α</sub> ↑</th><th scope="col">E<sub>ξ</sub> ↑</th><th scope="col">F<sub>β</sub><sup>w</sup> ↑</th><th scope="col"><abbr title="Mean absolute error">𝓜</abbr> ↓</th>
+                  <th class="dataset-start" scope="col">S<sub>α</sub> ↑</th><th scope="col">E<sub>ξ</sub> ↑</th><th scope="col">F<sub>β</sub><sup>w</sup> ↑</th><th scope="col"><abbr title="Mean absolute error">𝓜</abbr> ↓</th>
+                  <th class="dataset-start" scope="col">S<sub>α</sub> ↑</th><th scope="col">E<sub>ξ</sub> ↑</th><th scope="col">F<sub>β</sub><sup>w</sup> ↑</th><th scope="col"><abbr title="Mean absolute error">𝓜</abbr> ↓</th>
+                </tr>
+              </thead>
+              <tbody class="baselines">
+                <tr class="benchmark-group"><th scope="rowgroup" colspan="16">CNN- or Transformer-based Methods</th></tr>
+                <tr>
+                  <th class="method-cell" scope="row">VSCode<sub>24</sub> <span class="method-ref">(Luo et al. 2024)</span></th>
+                  <td>CVPR</td><td>352×352</td><td>74.72</td>
+                  <td class="dataset-start">0.873</td><td>0.907</td><td>0.843</td><td>0.046</td>
+                  <td class="dataset-start">0.869</td><td>0.925</td><td>0.784</td><td>0.023</td>
+                  <td class="dataset-start">0.891</td><td>0.930</td><td>0.858</td><td>0.032</td>
+                </tr>
+                <tr>
+                  <th class="method-cell" scope="row">FSEL<sub>24</sub> <span class="method-ref">(Sun et al. 2024)</span></th>
+                  <td>ECCV</td><td>416×416</td><td>67.13</td>
+                  <td class="dataset-start">0.885</td><td>0.942</td><td>0.851</td><td>0.040</td>
+                  <td class="dataset-start">0.873</td><td>0.928</td><td>0.800</td><td>0.021</td>
+                  <td class="dataset-start">0.892</td><td>0.941</td><td>0.853</td><td>0.030</td>
+                </tr>
+                <tr>
+                  <th class="method-cell" scope="row">ZoomNeXt<sub>24</sub> <span class="method-ref">(Pang et al. 2024)</span></th>
+                  <td>TPAMI</td><td>384×384</td><td>65.37</td>
+                  <td class="dataset-start">0.888</td><td>0.943</td><td>0.859</td><td>0.040</td>
+                  <td class="dataset-start">0.898</td><td>0.955</td><td>0.838</td><td>0.017</td>
+                  <td class="dataset-start">0.900</td><td>0.949</td><td>0.865</td><td>0.028</td>
+                </tr>
+                <tr>
+                  <th class="method-cell" scope="row">RUN<sub>25</sub> <span class="method-ref">(He et al. 2025)</span></th>
+                  <td>ICML</td><td>384×384</td><td>71.06</td>
+                  <td class="dataset-start">0.877</td><td>0.934</td><td>0.861</td><td>0.045</td>
+                  <td class="dataset-start">0.878</td><td>0.941</td><td>0.810</td><td>0.021</td>
+                  <td class="dataset-start">0.892</td><td>0.940</td><td>0.868</td><td>0.030</td>
+                </tr>
+                <tr>
+                  <th class="method-cell" scope="row">ESCNet<sub>25</sub> <span class="method-ref">(Ye et al. 2025)</span></th>
+                  <td>ICCV</td><td>416×416</td><td>99.90</td>
+                  <td class="dataset-start">0.871</td><td>0.934</td><td>0.843</td><td>0.044</td>
+                  <td class="dataset-start">0.873</td><td>0.939</td><td>0.804</td><td>0.021</td>
+                  <td class="dataset-start">0.892</td><td>0.941</td><td>0.859</td><td>0.028</td>
+                </tr>
+                <tr>
+                  <th class="method-cell" scope="row">CamoDiffusion<sub>25</sub> <span class="method-ref">(Sun et al. 2025)</span></th>
+                  <td>TPAMI</td><td>384×384</td><td>59.01</td>
+                  <td class="dataset-start">0.878</td><td>0.940</td><td>0.853</td><td>0.042</td>
+                  <td class="dataset-start">0.881</td><td>0.943</td><td>0.814</td><td>0.020</td>
+                  <td class="dataset-start">0.893</td><td>0.942</td><td>0.859</td><td>0.029</td>
+                </tr>
+                <tr>
+                  <th class="method-cell" scope="row">VSCode-v2<sub>26</sub> <span class="method-ref">(Luo et al. 2026)</span></th>
+                  <td>TPAMI</td><td>384×384</td><td>90.40</td>
+                  <td class="dataset-start">0.841</td><td>0.893</td><td>0.772</td><td>0.060</td>
+                  <td class="dataset-start">0.853</td><td>0.911</td><td>0.751</td><td>0.028</td>
+                  <td class="dataset-start">0.880</td><td>0.921</td><td>0.819</td><td>0.037</td>
+                </tr>
+              </tbody>
+              <tbody class="foundation">
+                <tr class="benchmark-group"><th scope="rowgroup" colspan="16">Prompt- or Large-Model-based Methods</th></tr>
+                <tr>
+                  <th class="method-cell" scope="row">DSAM<sub>24</sub> <span class="method-ref">(Yu et al. 2024)</span></th>
+                  <td>MM</td><td>512×512</td><td>32.25</td>
+                  <td class="dataset-start">0.832</td><td>0.913</td><td>0.821</td><td>0.061</td>
+                  <td class="dataset-start">0.846</td><td>0.921</td><td>0.789</td><td>0.033</td>
+                  <td class="dataset-start">0.871</td><td>0.932</td><td>0.847</td><td>0.040</td>
+                </tr>
+                <tr>
+                  <th class="method-cell" scope="row">Spider<sub>24</sub> <span class="method-ref">(Zhao et al. 2024)</span></th>
+                  <td>ICML</td><td>384×384</td><td>–</td>
+                  <td class="dataset-start">–</td><td>–</td><td>–</td><td>–</td>
+                  <td class="dataset-start">0.871</td><td>0.928</td><td>0.789</td><td>0.025</td>
+                  <td class="dataset-start">–</td><td>–</td><td>–</td><td>–</td>
+                </tr>
+                <tr>
+                  <th class="method-cell" scope="row">CG-COD<sub>25</sub> <span class="method-ref">(Zhang et al. 2025a)</span></th>
+                  <td>MM</td><td>512×512</td><td>78.92</td>
+                  <td class="dataset-start">0.896</td><td>0.947</td><td>0.864</td><td>0.036</td>
+                  <td class="dataset-start">0.890</td><td>0.948</td><td>0.824</td><td>0.018</td>
+                  <td class="dataset-start">0.904</td><td>0.949</td><td>0.869</td><td>0.026</td>
+                </tr>
+                <tr>
+                  <th class="method-cell" scope="row">SAM-DSA<sub>25</sub> <span class="method-ref">(Liu, Kong, and Chen 2025)</span></th>
+                  <td>ICCV</td><td>1024×1024</td><td>–</td>
+                  <td class="dataset-start">0.866</td><td>–</td><td>0.839</td><td>0.047</td>
+                  <td class="dataset-start">0.881</td><td>–</td><td>0.817</td><td>0.023</td>
+                  <td class="dataset-start">0.889</td><td>–</td><td>0.857</td><td>0.032</td>
+                </tr>
+                <tr>
+                  <th class="method-cell" scope="row">MM-SAM<sub>25</sub> <span class="method-ref">(Ren et al. 2025)</span></th>
+                  <td>ICCV</td><td>1024×1024</td><td>–</td>
+                  <td class="dataset-start">0.863</td><td>0.901</td><td>0.782</td><td>0.059</td>
+                  <td class="dataset-start">0.896</td><td>0.907</td><td>0.808</td><td>0.023</td>
+                  <td class="dataset-start">–</td><td>–</td><td>–</td><td>–</td>
+                </tr>
+                <tr>
+                  <th class="method-cell" scope="row">SAM-TTT<sub>25</sub> <span class="method-ref">(Yu et al. 2025)</span></th>
+                  <td>MM</td><td>1024×1024</td><td>6.65</td>
+                  <td class="dataset-start">0.868</td><td>0.935</td><td>0.838</td><td>0.048</td>
+                  <td class="dataset-start">0.874</td><td>0.942</td><td>0.805</td><td>0.027</td>
+                  <td class="dataset-start">0.884</td><td>0.943</td><td>0.837</td><td>0.031</td>
+                </tr>
+                <tr>
+                  <th class="method-cell" scope="row">EPGAR<sub>25</sub> <span class="method-ref">(Chen et al. 2025)</span></th>
+                  <td>ICCV</td><td>1024×1024</td><td>32.25</td>
+                  <td class="dataset-start">0.873</td><td>0.901</td><td>0.854</td><td>0.051</td>
+                  <td class="dataset-start">0.892</td><td>0.924</td><td>0.819</td><td>0.021</td>
+                  <td class="dataset-start">0.903</td><td>0.922</td><td>0.869</td><td>0.033</td>
+                </tr>
+                <tr>
+                  <th class="method-cell" scope="row">SAM2-UNet<sub>26</sub> <span class="method-ref">(Xiong et al. 2026)</span></th>
+                  <td>VI</td><td>352×352</td><td>4.38</td>
+                  <td class="dataset-start">0.884</td><td>0.932</td><td>0.844</td><td>0.041</td>
+                  <td class="dataset-start">0.880</td><td>0.936</td><td>0.800</td><td>0.021</td>
+                  <td class="dataset-start">0.901</td><td>0.941</td><td>0.856</td><td>0.029</td>
+                </tr>
+                <tr>
+                  <th class="method-cell" scope="row">SDDNet<sub>26</sub> <span class="method-ref">(Zhao et al. 2026)</span></th>
+                  <td>TIM</td><td>352×352</td><td>7.64</td>
+                  <td class="dataset-start">0.882</td><td>0.934</td><td>0.848</td><td>0.041</td>
+                  <td class="dataset-start">0.882</td><td>0.942</td><td>0.813</td><td>0.020</td>
+                  <td class="dataset-start">0.895</td><td>0.943</td><td>0.859</td><td>0.029</td>
+                </tr>
+                <tr>
+                  <th class="method-cell" scope="row">EVP<sub>26</sub> <span class="method-ref">(Liu et al. 2026)</span></th>
+                  <td>TPAMI</td><td>352×352</td><td>–</td>
+                  <td class="dataset-start">0.848</td><td>0.899</td><td>0.786</td><td>0.058</td>
+                  <td class="dataset-start">0.843</td><td>0.909</td><td>0.746</td><td>0.029</td>
+                  <td class="dataset-start">–</td><td>–</td><td>–</td><td>–</td>
+                </tr>
+                <tr>
+                  <th class="method-cell" scope="row">DepthSAM<sub>26</sub> <span class="method-ref">(Han et al. 2026)</span></th>
+                  <td>CVPR</td><td>384×384</td><td>27.45</td>
+                  <td class="dataset-start">0.911</td><td>0.953</td><td>0.896</td><td>0.031</td>
+                  <td class="dataset-start">0.905</td><td>0.954</td><td>0.839</td><td>0.017</td>
+                  <td class="dataset-start"><span class="second-best">0.922</span></td><td>0.956</td><td>0.899</td><td>0.022</td>
+                </tr>
+                <tr>
+                  <th class="method-cell" scope="row">SAM-DAQ<sub>26</sub> <span class="method-ref">(Lin et al. 2026)</span></th>
+                  <td>AAAI</td><td>512×512</td><td>19.20</td>
+                  <td class="dataset-start">0.859</td><td>0.914</td><td>0.833</td><td>0.045</td>
+                  <td class="dataset-start">0.853</td><td>0.912</td><td>0.785</td><td>0.026</td>
+                  <td class="dataset-start">0.877</td><td>0.927</td><td>0.845</td><td>0.034</td>
+                </tr>
+              </tbody>
+              <tbody class="mome-variants">
+                <tr class="benchmark-group"><th scope="rowgroup" colspan="16">Ours Methods</th></tr>
+                <tr>
+                  <th class="method-cell" scope="row">MoME-SAM2</th>
+                  <td>Ours</td><td>352×352</td><td>2.64</td>
+                  <td class="dataset-start">0.898</td><td>0.952</td><td>0.885</td><td>0.033</td>
+                  <td class="dataset-start">0.898</td><td>0.957</td><td>0.857</td><td>0.016</td>
+                  <td class="dataset-start">0.905</td><td>0.951</td><td>0.886</td><td>0.024</td>
+                </tr>
+                <tr>
+                  <th class="method-cell" scope="row">MoME-DINOv3</th>
+                  <td>Ours</td><td>384×384</td><td>2.95</td>
+                  <td class="dataset-start">0.914</td><td>0.963</td><td>0.907</td><td><span class="second-best">0.025</span></td>
+                  <td class="dataset-start">0.910</td><td><span class="second-best">0.971</span></td><td>0.878</td><td><span class="second-best">0.013</span></td>
+                  <td class="dataset-start">0.919</td><td><span class="second-best">0.968</span></td><td><span class="second-best">0.910</span></td><td><span class="second-best">0.019</span></td>
+                </tr>
+                <tr>
+                  <th class="method-cell" scope="row">MoME-SAM3</th>
+                  <td>Ours</td><td>448×448</td><td>4.47</td>
+                  <td class="dataset-start">0.910</td><td>0.961</td><td>0.904</td><td>0.026</td>
+                  <td class="dataset-start">0.907</td><td>0.969</td><td>0.875</td><td>0.014</td>
+                  <td class="dataset-start">0.913</td><td>0.961</td><td>0.903</td><td>0.022</td>
+                </tr>
+                <tr>
+                  <th class="method-cell" scope="row">MoME-SAM3</th>
+                  <td>Ours</td><td>504×504</td><td>4.47</td>
+                  <td class="dataset-start"><span class="second-best">0.915</span></td><td><strong>0.966</strong></td><td><span class="second-best">0.911</span></td><td><strong>0.024</strong></td>
+                  <td class="dataset-start"><span class="second-best">0.917</span></td><td>0.970</td><td><span class="second-best">0.890</span></td><td><span class="second-best">0.013</span></td>
+                  <td class="dataset-start">0.917</td><td>0.961</td><td>0.907</td><td>0.021</td>
+                </tr>
+                <tr>
+                  <th class="method-cell" scope="row">MoME-DINOv3</th>
+                  <td>Ours</td><td>512×512</td><td>2.95</td>
+                  <td class="dataset-start"><strong>0.917</strong></td><td><span class="second-best">0.965</span></td><td><strong>0.913</strong></td><td><strong>0.024</strong></td>
+                  <td class="dataset-start"><strong>0.924</strong></td><td><strong>0.976</strong></td><td><strong>0.901</strong></td><td><strong>0.011</strong></td>
+                  <td class="dataset-start"><strong>0.926</strong></td><td><strong>0.969</strong></td><td><strong>0.920</strong></td><td><strong>0.018</strong></td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-          <aside class="result-aside" aria-labelledby="transfer-title">
-            <div class="parameter-block"><strong>2.95M</strong><span>trainable parameters<br>in MoME-DINOv3</span></div>
-            <div class="transfer-block">
-              <h3 id="transfer-title">Static-to-video transfer</h3>
-              <p>MoCA-Mask, evaluated frame by frame without fine-tuning.</p>
-              <dl><div><dt>mDice</dt><dd>65.1%</dd></div><div><dt>mIoU</dt><dd>56.4%</dd></div></dl>
-            </div>
-          </aside>
-        </div>
+          <figcaption class="metric-note" id="metric-note">Size is the input resolution at inference. A dash indicates an unavailable result. <strong>Bold</strong> and <span class="second-best">underlining</span> indicate the best and second-best scores, respectively.</figcaption>
+        </figure>
         <div class="qualitative">
           <div class="section-heading"><h3>Qualitative comparison</h3><p>Representative examples of camouflage, including background matching, small objects, and vague boundaries.</p></div>
           <figure class="paper-figure">

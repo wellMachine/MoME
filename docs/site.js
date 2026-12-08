@@ -42,29 +42,6 @@ for (const button of overlayButtons) {
   });
 }
 
-const benchmarks = {
-  camo: { name: 'CAMO', count: '250', mome: ['0.917', '0.965', '0.913', '0.024'], depth: ['0.911', '0.953', '0.896', '0.031'] },
-  cod10k: { name: 'COD10K', count: '2,026', mome: ['0.924', '0.976', '0.901', '0.011'], depth: ['0.905', '0.954', '0.839', '0.017'] },
-  nc4k: { name: 'NC4K', count: '4,121', mome: ['0.926', '0.969', '0.920', '0.018'], depth: ['0.922', '0.956', '0.899', '0.022'] }
-};
-
-const tableRows = document.querySelector('#benchmark-rows').rows;
-const benchmarkCaption = document.querySelector('#benchmark-caption');
-const benchmarkStatus = document.querySelector('#benchmark-status');
-const datasetButtons = [...document.querySelectorAll('[data-dataset]')];
-
-for (const button of datasetButtons) {
-  button.addEventListener('click', () => {
-    const dataset = benchmarks[button.dataset.dataset];
-    benchmarkCaption.querySelector('strong').textContent = dataset.name;
-    benchmarkCaption.querySelector('span').textContent = `${dataset.count} test images`;
-    dataset.mome.forEach((score, index) => { tableRows[0].cells[index + 1].textContent = score; });
-    dataset.depth.forEach((score, index) => { tableRows[1].cells[index + 1].textContent = score; });
-    for (const option of datasetButtons) option.setAttribute('aria-pressed', String(option === button));
-    benchmarkStatus.textContent = `Showing ${dataset.name} results for ${dataset.count} test images.`;
-  });
-}
-
 const copyButton = document.querySelector('#copy-citation');
 const citation = document.querySelector('#bibtex');
 const copyStatus = document.querySelector('#copy-status');
