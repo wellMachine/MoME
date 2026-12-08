@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MoME uses semantic-state memory experts for camouflaged object detection. AAAI-27 project page with an interactive comparison, method architecture, and benchmarks.">
+  <meta name="theme-color" content="#f5f7f2">
+  <title>Beyond Shared Prototypes | MoME · AAAI-27</title>
+  <link rel="icon" href="mome.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" id="top">
+    <nav class="shell nav" aria-label="Main navigation">
+      <a class="brand" href="#top" aria-label="MoME home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>MoME</a>
+      <ul class="nav-links">
+        <li><a href="#abstract">Abstract</a></li>
+        <li><a href="#method">Method</a></li>
+        <li><a href="#results">Results</a></li>
+        <li><a href="#citation">Citation</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero shell" aria-labelledby="paper-title">
+      <div class="hero-text">
+        <p class="venue">AAAI-27 <span></span> Research paper</p>
+        <h1 id="paper-title">Beyond Shared<br class="title-break"> Prototypes<span class="visually-hidden">:</span> <span class="subtitle">Semantic-State Memory Experts for Camouflaged Object Detection</span></h1>
+        <p class="authors">Yu Zhao, Fuming Sun<sup aria-label="corresponding author">*</sup>, Guohui Zhang, Jing Sun, Chunjuan Bo</p>
+        <p class="affiliation">Dalian Minzu University</p>
+        <p class="lead">MoME stores foreground, background, and mixed-region evidence in separate memory experts. It retrieves more evidence where camouflage makes a region hard to classify.</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/wellMachine/MoME" target="_blank" rel="noopener">GitHub repository</a>
+        </div>
+      </div>
+
+      <figure class="demo" aria-labelledby="comparison-caption">
+        <div class="comparison" id="comparison">
+          <img class="comparison-image" src="hero-input.webp" width="640" height="640" alt="Original image of camouflaged insects among stems and foliage" fetchpriority="high">
+          <img id="comparison-overlay" class="comparison-image overlay" src="hero-prediction.webp" width="640" height="640" alt="Same image with the MoME detection highlighted in orange" fetchpriority="high">
+          <span class="image-tag tag-left" aria-hidden="true">Input</span>
+          <span class="image-tag tag-right" id="overlay-label" aria-hidden="true">MoME prediction</span>
+          <span class="divider" aria-hidden="true"><span><i></i><i></i></span></span>
+        </div>
+        <div class="demo-controls">
+          <label class="range-label" for="reveal">Reveal comparison</label>
+          <input id="reveal" type="range" min="0" max="100" value="47" aria-valuetext="47% input visible">
+          <div class="image-switch" role="group" aria-label="Comparison overlay">
+            <button type="button" data-overlay="prediction" aria-pressed="true">Prediction</button>
+            <button type="button" data-overlay="ground-truth" aria-pressed="false">Ground truth</button>
+          </div>
+        </div>
+        <figcaption id="comparison-caption">Background matching example from the paper. Orange marks the detected or annotated object.</figcaption>
+      </figure>
+    </section>
+
+    <section class="band section" id="abstract" aria-labelledby="abstract-title">
+      <div class="shell split-section">
+        <h2 id="abstract-title">Abstract</h2>
+        <div class="abstract-prose">
+          <p>Conventional memory-based camouflaged object detection compresses different semantic states into a shared prototype bank. When foreground, background, and mixed regions look similar, their retrieved evidence can interfere.</p>
+          <p>Mixture-of-Memory-Experts (MoME) addresses this with three state-specific prototype banks, a retrieval policy that adapts to query ambiguity, and training-time updates that use the reliability of incoming evidence. At inference, the learned memory stays frozen and supports read-only retrieval. The DINOv3 variant uses 2.95 million trainable parameters and performs competitively across CAMO, COD10K, and NC4K.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shell" id="method" aria-labelledby="method-title">
+      <div class="section-heading">
+        <h2 id="method-title">How MoME works</h2>
+        <p>Build separate memories, adapt the depth of each lookup, and refine the memory during training.</p>
+      </div>
+      <div class="method-cards">
+        <article class="method-card state-bank">
+          <span class="module">SSMB</span>
+          <h3>Semantic-State Memory Bank</h3>
+          <p>Cluster foreground, background, and mixed-region tokens independently to initialize three expert banks.</p>
+        </article>
+        <article class="method-card retrieval">
+          <span class="module">AAR</span>
+          <h3>Adaptive Ambiguity-aware Retrieval</h3>
+          <p>Use confidence and entropy to choose a top-2 search for confident regions or top-8 for ambiguous regions.</p>
+        </article>
+        <article class="method-card evolution">
+          <span class="module">UME</span>
+          <h3>Uncertainty-aware Memory Evolution</h3>
+          <p>Refine prototypes with reliability-weighted updates, slot balancing, and anchor projection during training.</p>
+        </article>
+      </div>
+      <figure class="paper-figure">
+        <a class="figure-link" href="architecture.webp" target="_blank" rel="noopener" aria-label="Open the full-size MoME architecture diagram">
+          <img src="architecture.webp" width="1800" height="1170" loading="lazy" alt="MoME architecture with semantic-state initialization, training-time memory evolution, adaptive ambiguity-aware retrieval, and uncertainty-aware memory updates">
+        </a>
+        <figcaption>At inference, MoME queries the frozen expert banks. Memory updates run during training only.</figcaption>
+      </figure>
+    </section>
+
+    <section class="section band" id="results" aria-labelledby="results-title">
+      <div class="shell">
+        <div class="section-heading">
+          <h2 id="results-title">Benchmark results</h2>
+          <p>MoME-DINOv3 and DepthSAM on three camouflaged object detection test sets.</p>
+        </div>
+        <div class="results-layout">
+          <div class="benchmark-panel">
+            <div class="dataset-switch" role="group" aria-label="Benchmark dataset">
+              <button type="button" data-dataset="camo" aria-pressed="true">CAMO</button>
+              <button type="button" data-dataset="cod10k" aria-pressed="false">COD10K</button>
+              <button type="button" data-dataset="nc4k" aria-pressed="false">NC4K</button>
+            </div>
+            <p class="benchmark-label" id="benchmark-caption"><strong>CAMO</strong><span>250 test images</span></p>
+            <div class="table-scroll" tabindex="0" aria-label="Benchmark table">
+              <table aria-describedby="benchmark-caption metric-note">
+                <thead>
+                  <tr><th scope="col">Method</th><th scope="col">S<sub>α</sub></th><th scope="col">E<sub>ξ</sub></th><th scope="col">F<sub>β</sub><sup>ω</sup></th><th scope="col">MAE</th></tr>
+                </thead>
+                <tbody id="benchmark-rows">
+                  <tr class="ours"><th scope="row">MoME-DINOv3 <span>512 × 512</span></th><td>0.917</td><td>0.965</td><td>0.913</td><td>0.024</td></tr>
+                  <tr><th scope="row">DepthSAM <span>384 × 384</span></th><td>0.911</td><td>0.953</td><td>0.896</td><td>0.031</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="metric-note" id="metric-note">Higher is better for S, E, and F. Lower is better for MAE. Input sizes are shown for each method.</p>
+            <p id="benchmark-status" class="visually-hidden" role="status"></p>
+          </div>
+          <aside class="result-aside" aria-labelledby="transfer-title">
+            <div class="parameter-block"><strong>2.95M</strong><span>trainable parameters<br>in MoME-DINOv3</span></div>
+            <div class="transfer-block">
+              <h3 id="transfer-title">Static-to-video transfer</h3>
+              <p>MoCA-Mask, evaluated frame by frame without fine-tuning.</p>
+              <dl><div><dt>mDice</dt><dd>65.1%</dd></div><div><dt>mIoU</dt><dd>56.4%</dd></div></dl>
+            </div>
+          </aside>
+        </div>
+        <div class="qualitative">
+          <div class="section-heading"><h3>Qualitative comparison</h3><p>Representative examples of camouflage, including background matching, small objects, and vague boundaries.</p></div>
+          <figure class="paper-figure">
+            <a class="figure-link" href="qualitative.webp" target="_blank" rel="noopener" aria-label="Open the full-size qualitative comparison">
+              <img src="qualitative.webp" width="1500" height="996" loading="lazy" alt="Qualitative comparison with input images, ground truth, competing methods and MoME predictions across eight examples">
+            </a>
+            <figcaption>Inputs, ground truth, competing methods, and MoME predictions. Select the figure for a larger view.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shell split-section citation-section" id="citation" aria-labelledby="citation-title">
+      <h2 id="citation-title">Citation</h2>
+      <div class="citation-card">
+        <div class="citation-bar"><span>BibTeX</span><button type="button" id="copy-citation">Copy BibTeX</button></div>
+        <pre tabindex="0"><code id="bibtex">@inproceedings{zhao2027mome,
+  title     = {Beyond Shared Prototypes: Semantic-State Memory Experts for Camouflaged Object Detection},
+  author    = {Zhao, Yu and Sun, Fuming and Zhang, Guohui and Sun, Jing and Bo, Chunjuan},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}</code></pre>
+        <span id="copy-status" class="visually-hidden" role="status"></span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner"><a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>MoME</a><p>Dalian Minzu University · AAAI-27</p><a href="#top">Back to top</a></div>
+  </footer>
+</body>
+</html>
