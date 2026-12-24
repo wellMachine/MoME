@@ -1,4 +1,4 @@
-# MoME: Beyond Shared Prototypes — Semantic-State Memory Experts for Camouflaged Object Detection
+# Beyond Shared Prototypes: Semantic-State Memory Experts for Camouflaged Object Detection
 
 This repository contains the official implementation of **MoME** (*Mixture-of-Memory-Experts*), a framework that reformulates memory modeling for Camouflaged Object Detection (COD) as a *semantic-state specialization* problem.
 
