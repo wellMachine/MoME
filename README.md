@@ -1,10 +1,12 @@
 # Beyond Shared Prototypes: Semantic-State Memory Experts for Camouflaged Object Detection
 
+**Accepted at the [41st AAAI Conference on Artificial Intelligence (AAAI-27)](https://aaai.org/conference/aaai/aaai-27/).**
+
 This repository contains the official implementation of **MoME** (*Mixture-of-Memory-Experts*), a framework that reformulates memory modeling for Camouflaged Object Detection (COD) as a *semantic-state specialization* problem.
 
 Conventional memory mechanisms introduce dataset-level references beyond intra-image evidence, but their shared-prototype designs are at odds with camouflage-induced semantic ambiguity: foreground, background, and mixed-region patterns of markedly different difficulty are indiscriminately mixed into one memory space, retrieved uniformly, and updated without constraint — leading to semantic interference, weak hard-region discrimination, and memory drift. MoME instead organizes memory into three semantic-state experts and accesses them according to regional ambiguity.
 
-## Overview
+## 📋 Overview
 
 MoME builds on a **frozen** visual backbone and comprises three key components:
 
@@ -14,7 +16,13 @@ MoME builds on a **frozen** visual backbone and comprises three key components:
 
 Extensive experiments on three mainstream COD benchmarks (**CAMO**, **COD10K**, **NC4K**) show that MoME achieves new state-of-the-art performance with a frozen backbone and only **2.95M** trainable parameters.
 
-## Requirements
+## 📈 Prediction Results
+
+🔗 [Download MoME prediction maps from Baidu Netdisk](https://pan.baidu.com/s/184qQ9ks1fSZxFaGTducrZA?pwd=m396)
+
+Extraction code: `m396`
+
+## 📦 Requirements
 
 ```shell
 pip install -r requirements.txt
@@ -22,7 +30,7 @@ pip install -r requirements.txt
 
 Use a PyTorch and torchvision build compatible with your hardware. The `dinov3/`, `sam2/`, and `sam3/` directories contain the backbone implementations. See [Third-Party Notices](third_party_licenses/NOTICE.md) for their licenses.
 
-## Data Preparation
+## 📊 Dataset Preparation
 
 Organize your datasets with the following layout (image and mask files must share the same basename):
 
@@ -43,7 +51,7 @@ datasets/
         └── GT/
 ```
 
-## Backbone Checkpoints
+## 🎯 Backbone Checkpoints
 
 Download the pretrained checkpoint for the backbone you plan to use and set `BACKBONE_PATH` in its launcher.
 
@@ -51,7 +59,7 @@ Download the pretrained checkpoint for the backbone you plan to use and set `BAC
 - **SAM 3**: `sam3.pt` — see the [SAM 3](https://github.com/facebookresearch/sam3) repository.
 - **SAM 2**: `sam2_hiera_large.pt` — see the [SAM 2](https://github.com/facebookresearch/sam2) repository.
 
-## Usage
+## 🚀 Usage
 
 Run the launchers from the repository root. Fill in the empty path variables at the top of each script or pass them as environment variables. Paths may contain spaces and do not require a trailing slash.
 
@@ -93,7 +101,7 @@ bash eval.sh
 
 Set `PRED_PATH` to the prediction directory and `GT_PATH` to the matching ground-truth directory. Set `--dataset_name` in the launcher to the dataset being evaluated.
 
-## Directory Structure
+## 🛠️ Directory Structure
 
 ```
 .
@@ -116,6 +124,6 @@ Set `PRED_PATH` to the prediction directory and `GT_PATH` to the matching ground
 └── sam3/                 # Vendored SAM 3 backbone
 ```
 
-## License
+## 📄 License
 
 See [LICENSE.txt](LICENSE.txt) and [Third-Party Notices](third_party_licenses/NOTICE.md).
