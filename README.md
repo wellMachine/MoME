@@ -8,7 +8,7 @@ Conventional memory mechanisms introduce dataset-level references beyond intra-i
 
 ## 📋 Overview
 
-![Overall architecture of MoME](assets/mome-figure-2.png)
+![Overall architecture of MoME](mome-figure-2.png)
 
 *Figure 2. Overall architecture of MoME.*
 
