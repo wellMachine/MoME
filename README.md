@@ -8,6 +8,10 @@ Conventional memory mechanisms introduce dataset-level references beyond intra-i
 
 ## 📋 Overview
 
+![Overall architecture of MoME](assets/mome-figure-2.png)
+
+*Figure 2. Overall architecture of MoME.*
+
 MoME builds on a **frozen** visual backbone and comprises three key components:
 
 - **SSMB (Semantic-State Memory Bank)** organizes foreground, background, and mixed-region patterns into specialized memory subspaces, suppressing the semantic interference caused by shared storage. Implemented as `SemanticStateMemoryBank` in `model/MoME.py`.
