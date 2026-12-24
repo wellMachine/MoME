@@ -16,12 +16,6 @@ MoME builds on a **frozen** visual backbone and comprises three key components:
 
 Extensive experiments on three mainstream COD benchmarks (**CAMO**, **COD10K**, **NC4K**) show that MoME achieves new state-of-the-art performance with a frozen backbone and only **2.95M** trainable parameters.
 
-## 📈 Prediction Results
-
-🔗 [Download MoME prediction maps from Baidu Netdisk](https://pan.baidu.com/s/184qQ9ks1fSZxFaGTducrZA?pwd=m396)
-
-Extraction code: `m396`
-
 ## 📦 Requirements
 
 ```shell
@@ -123,6 +117,12 @@ Set `PRED_PATH` to the prediction directory and `GT_PATH` to the matching ground
 ├── sam2_configs/         # SAM 2 model configs
 └── sam3/                 # Vendored SAM 3 backbone
 ```
+
+## 📈 Prediction Results
+
+🔗 [Download MoME prediction maps from Baidu Netdisk](https://pan.baidu.com/s/184qQ9ks1fSZxFaGTducrZA?pwd=m396)
+
+Extraction code: `m396`
 
 ## 📄 License
 
