@@ -135,10 +135,6 @@ python benchmark.py
 
 Extraction code: `m396`
 
-## 📄 License
-
-See [LICENSE.txt](LICENSE.txt) and [Third-Party Notices](third_party_licenses/NOTICE.md).
-
 ## 📖 Citation
 
 ```bibtex
@@ -148,5 +144,8 @@ See [LICENSE.txt](LICENSE.txt) and [Third-Party Notices](third_party_licenses/NO
   booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
   year      = {2027}
 }
+```
 
+## 📄 License
 
+See [LICENSE.txt](LICENSE.txt) and [Third-Party Notices](third_party_licenses/NOTICE.md).
