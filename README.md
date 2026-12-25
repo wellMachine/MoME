@@ -99,7 +99,7 @@ bash eval.sh
 
 Set `PRED_PATH` to the prediction directory and `GT_PATH` to the matching ground-truth directory. Set `--dataset_name` in the launcher to the dataset being evaluated.
 
-5. Run the Benchmark
+### 5. Run the Benchmark
 
 ```bash
 pip install thop
