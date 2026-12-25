@@ -104,7 +104,6 @@ Set `PRED_PATH` to the prediction directory and `GT_PATH` to the matching ground
 ```bash
 pip install thop
 python benchmark.py
-python benchmark.py --backbone dinov3 --params-only
 ```
 
 ## 🛠️ Directory Structure
