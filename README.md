@@ -138,3 +138,15 @@ Extraction code: `m396`
 ## 📄 License
 
 See [LICENSE.txt](LICENSE.txt) and [Third-Party Notices](third_party_licenses/NOTICE.md).
+
+## 📖 Citation
+
+```bibtex
+@inproceedings{zhao2027mome,
+  title     = {Beyond Shared Prototypes: Semantic-State Memory Experts for Camouflaged Object Detection},
+  author    = {Zhao, Yu and Sun, Fuming and Zhang, Guohui and Sun, Jing and Bo, Chunjuan},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}
+
+
