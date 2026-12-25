@@ -99,13 +99,20 @@ bash eval.sh
 
 Set `PRED_PATH` to the prediction directory and `GT_PATH` to the matching ground-truth directory. Set `--dataset_name` in the launcher to the dataset being evaluated.
 
+5. Run the Benchmark
+
+```bash
+pip install thop
+python benchmark.py
+python benchmark.py --backbone dinov3 --params-only
+
 ## 🛠️ Directory Structure
 
 ```
 .
 ├── model/
 │   ├── MoME.py           # MoME architecture, memory experts, and retrieval
-│   └── encoder.py       # Backbone builders and prompt adapters
+│   └── encoder.py       # Backbone builders
 ├── build_memory_bank.py  # Offline SSMB construction (dinov3 / sam3 / sam2)
 ├── memory_bank_utils.py  # Shared helpers (k-means, loading, visualization)
 ├── train.py              # Training with online memory evolution (UME)
